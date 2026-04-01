@@ -1,0 +1,1597 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IRON & EDGE — Barbershop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --black: #0a0a08;
+        --cream: #f0ead8;
+        --gold: #c8a96e;
+        --rust: #8b3a2a;
+        --smoke: #1e1e1a;
+        --muted: #6b6556;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--black);
+        color: var(--cream);
+        font-family: "Cormorant Garamond", Georgia, serif;
+        overflow-x: hidden;
+        cursor: none;
+      }
+
+      /* Custom cursor */
+      .cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 9999;
+        pointer-events: none;
+        mix-blend-mode: difference;
+      }
+      .cursor-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--cream);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: transform 0.1s;
+      }
+      .cursor-ring {
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--cream);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition:
+          transform 0.25s ease,
+          width 0.25s,
+          height 0.25s;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+      body:has(a:hover) .cursor-ring,
+      body:has(button:hover) .cursor-ring {
+        width: 56px;
+        height: 56px;
+      }
+
+      /* NAV */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.5rem 3rem;
+        mix-blend-mode: normal;
+      }
+      nav::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(10, 10, 8, 0.9) 0%,
+          transparent 100%
+        );
+        pointer-events: none;
+      }
+      .nav-logo {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.6rem;
+        letter-spacing: 0.15em;
+        color: var(--gold);
+        text-decoration: none;
+        position: relative;
+      }
+      .nav-links {
+        display: flex;
+        gap: 2.5rem;
+        list-style: none;
+        position: relative;
+      }
+      .nav-links a {
+        font-family: "DM Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--cream);
+        text-decoration: none;
+        opacity: 0.7;
+        transition:
+          opacity 0.2s,
+          color 0.2s;
+      }
+      .nav-links a:hover {
+        opacity: 1;
+        color: var(--gold);
+      }
+      .nav-cta {
+        position: relative;
+        font-family: "DM Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--black);
+        background: var(--gold);
+        border: none;
+        padding: 0.7rem 1.6rem;
+        cursor: none;
+        transition: background 0.2s;
+      }
+      .nav-cta:hover {
+        background: var(--cream);
+      }
+
+      /* HERO */
+      .hero {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-left {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 0 3rem 6rem 3rem;
+        position: relative;
+        z-index: 2;
+      }
+      .hero-eyebrow {
+        font-family: "DM Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 1.5rem;
+        opacity: 0;
+        animation: fadeUp 0.8s 0.3s forwards;
+      }
+      .hero-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: clamp(5rem, 10vw, 9rem);
+        line-height: 0.92;
+        letter-spacing: 0.02em;
+        color: var(--cream);
+        opacity: 0;
+        animation: fadeUp 0.8s 0.5s forwards;
+      }
+      .hero-title span {
+        color: var(--gold);
+        display: block;
+      }
+      .hero-sub {
+        margin-top: 2rem;
+        font-size: 1.15rem;
+        font-style: italic;
+        color: var(--muted);
+        max-width: 360px;
+        line-height: 1.7;
+        opacity: 0;
+        animation: fadeUp 0.8s 0.7s forwards;
+      }
+      .hero-actions {
+        margin-top: 3rem;
+        display: flex;
+        align-items: center;
+        gap: 2.5rem;
+        opacity: 0;
+        animation: fadeUp 0.8s 0.9s forwards;
+      }
+      .btn-primary {
+        font-family: "DM Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--black);
+        background: var(--gold);
+        border: none;
+        padding: 1rem 2.2rem;
+        cursor: none;
+        transition:
+          background 0.2s,
+          transform 0.2s;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-primary:hover {
+        background: var(--cream);
+        transform: translateY(-2px);
+      }
+      .btn-ghost {
+        font-family: "DM Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--cream);
+        text-decoration: none;
+        opacity: 0.6;
+        transition: opacity 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .btn-ghost:hover {
+        opacity: 1;
+      }
+      .btn-ghost::after {
+        content: "→";
+      }
+
+      .hero-right {
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-img-container {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        animation: fadeIn 1.2s 0.2s forwards;
+      }
+      /* Stylized barber pole SVG background instead of image */
+      .hero-graphic {
+        width: 100%;
+        height: 100%;
+        background: var(--smoke);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-graphic::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          -45deg,
+          transparent 0px,
+          transparent 40px,
+          rgba(200, 169, 110, 0.04) 40px,
+          rgba(200, 169, 110, 0.04) 80px
+        );
+      }
+      .big-initial {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 28vw;
+        color: rgba(200, 169, 110, 0.07);
+        line-height: 1;
+        user-select: none;
+        position: absolute;
+      }
+      .barber-pole-svg {
+        width: 80px;
+        height: 340px;
+        position: relative;
+        z-index: 2;
+        filter: drop-shadow(0 0 40px rgba(200, 169, 110, 0.15));
+      }
+      .hero-stats {
+        position: absolute;
+        bottom: 4rem;
+        right: 3rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        z-index: 3;
+      }
+      .stat {
+        text-align: right;
+        border-right: 2px solid var(--gold);
+        padding-right: 1rem;
+      }
+      .stat-num {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 2.5rem;
+        color: var(--gold);
+        line-height: 1;
+      }
+      .stat-label {
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      /* diagonal divider */
+      .divider {
+        height: 80px;
+        background: var(--smoke);
+        clip-path: polygon(0 100%, 100% 0, 100% 100%);
+      }
+
+      /* SERVICES */
+      .services {
+        background: var(--smoke);
+        padding: 7rem 3rem;
+      }
+      .section-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 5rem;
+      }
+      .section-label {
+        font-family: "DM Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 0.8rem;
+      }
+      .section-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: clamp(2.5rem, 5vw, 4.5rem);
+        line-height: 1;
+      }
+      .section-note {
+        font-style: italic;
+        color: var(--muted);
+        font-size: 1rem;
+        max-width: 260px;
+        text-align: right;
+        line-height: 1.6;
+      }
+      .services-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        background: rgba(200, 169, 110, 0.15);
+      }
+      .service-card {
+        background: var(--smoke);
+        padding: 2.8rem 2.5rem;
+        position: relative;
+        overflow: hidden;
+        transition: background 0.3s;
+      }
+      .service-card::before {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--gold);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+      }
+      .service-card:hover {
+        background: rgba(200, 169, 110, 0.04);
+      }
+      .service-card:hover::before {
+        transform: scaleX(1);
+      }
+      .service-num {
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        color: var(--gold);
+        opacity: 0.6;
+        margin-bottom: 2rem;
+      }
+      .service-name {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.8rem;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.8rem;
+      }
+      .service-desc {
+        font-size: 0.95rem;
+        font-style: italic;
+        color: var(--muted);
+        line-height: 1.7;
+        margin-bottom: 2rem;
+      }
+      .service-price {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 2rem;
+        color: var(--gold);
+      }
+      .service-price span {
+        font-family: "DM Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        vertical-align: middle;
+        margin-left: 0.3rem;
+      }
+
+      /* ABOUT */
+      .about {
+        padding: 8rem 3rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8rem;
+        align-items: center;
+      }
+      .about-visual {
+        position: relative;
+      }
+      .about-box {
+        width: 100%;
+        aspect-ratio: 3/4;
+        background: var(--smoke);
+        position: relative;
+        overflow: hidden;
+      }
+      .about-box::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent 0px,
+          transparent 3px,
+          rgba(200, 169, 110, 0.03) 3px,
+          rgba(200, 169, 110, 0.03) 4px
+        );
+      }
+      .about-box-inner {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .about-icon {
+        font-size: 8rem;
+        opacity: 0.12;
+      }
+      .about-tag {
+        position: absolute;
+        bottom: -1.5rem;
+        right: -1.5rem;
+        background: var(--gold);
+        color: var(--black);
+        padding: 1.5rem;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1rem;
+        letter-spacing: 0.1em;
+        text-align: center;
+        line-height: 1.3;
+      }
+      .about-tag strong {
+        font-size: 2.5rem;
+        display: block;
+      }
+      .about-content .section-label {
+        margin-bottom: 0.5rem;
+      }
+      .about-content .section-title {
+        margin-bottom: 2rem;
+      }
+      .about-text {
+        font-size: 1.05rem;
+        line-height: 1.85;
+        color: rgba(240, 234, 216, 0.75);
+        margin-bottom: 1.5rem;
+      }
+      .about-text em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .signature {
+        margin-top: 2.5rem;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 1.8rem;
+        color: var(--gold);
+        opacity: 0.7;
+      }
+
+      /* TEAM */
+      .team {
+        background: var(--smoke);
+        padding: 7rem 3rem;
+      }
+      .team-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        margin-top: 5rem;
+      }
+      .barber-card {
+        position: relative;
+        overflow: hidden;
+        cursor: none;
+      }
+      .barber-photo {
+        width: 100%;
+        aspect-ratio: 3/4;
+        background: var(--black);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .barber-photo::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to top,
+          rgba(10, 10, 8, 0.8) 0%,
+          transparent 50%
+        );
+      }
+      .barber-initial {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 8rem;
+        color: rgba(200, 169, 110, 0.1);
+      }
+      .barber-info {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1.5rem;
+        z-index: 2;
+      }
+      .barber-name {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.6rem;
+        letter-spacing: 0.05em;
+      }
+      .barber-title {
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-top: 0.2rem;
+      }
+      .barber-hover {
+        position: absolute;
+        inset: 0;
+        background: rgba(200, 169, 110, 0.9);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .barber-card:hover .barber-hover {
+        opacity: 1;
+      }
+      .barber-hover-name {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 2rem;
+        color: var(--black);
+      }
+      .barber-hover-spec {
+        font-family: "DM Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: rgba(10, 10, 8, 0.7);
+      }
+      .barber-hover-btn {
+        margin-top: 1.5rem;
+        background: var(--black);
+        color: var(--cream);
+        border: none;
+        padding: 0.7rem 1.5rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        cursor: none;
+      }
+
+      /* BOOKING */
+      .booking {
+        padding: 8rem 3rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8rem;
+        align-items: start;
+      }
+      .booking-content .section-title {
+        margin-bottom: 1.5rem;
+      }
+      .booking-content .about-text {
+        margin-bottom: 0;
+      }
+      .hours-list {
+        margin-top: 3rem;
+        list-style: none;
+      }
+      .hours-list li {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.9rem 0;
+        border-bottom: 1px solid rgba(200, 169, 110, 0.15);
+        font-size: 0.95rem;
+      }
+      .hours-list li .day {
+        color: var(--muted);
+        font-style: italic;
+      }
+      .hours-list li .time {
+        font-family: "DM Mono", monospace;
+        font-size: 0.8rem;
+        color: var(--cream);
+      }
+      .hours-list li.closed .time {
+        color: var(--rust);
+      }
+
+      .booking-form {
+        background: var(--smoke);
+        padding: 3rem;
+      }
+      .form-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1.8rem;
+        letter-spacing: 0.05em;
+        margin-bottom: 2rem;
+        color: var(--gold);
+      }
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+      .form-label {
+        display: block;
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 0.5rem;
+      }
+      .form-input,
+      .form-select {
+        width: 100%;
+        background: var(--black);
+        border: 1px solid rgba(200, 169, 110, 0.2);
+        color: var(--cream);
+        padding: 0.85rem 1rem;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.2s;
+        cursor: none;
+        appearance: none;
+      }
+      .form-input:focus,
+      .form-select:focus {
+        border-color: var(--gold);
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      .form-submit {
+        width: 100%;
+        background: var(--gold);
+        color: var(--black);
+        border: none;
+        padding: 1.1rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.75rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        cursor: none;
+        margin-top: 0.5rem;
+        transition:
+          background 0.2s,
+          transform 0.2s;
+      }
+      .form-submit:hover {
+        background: var(--cream);
+        transform: translateY(-2px);
+      }
+
+      /* TESTIMONIALS */
+      .testimonials {
+        background: var(--smoke);
+        padding: 7rem 3rem;
+        overflow: hidden;
+      }
+      .testimonials-scroll {
+        display: flex;
+        gap: 2rem;
+        margin-top: 4rem;
+        animation: scrollLeft 25s linear infinite;
+      }
+      .testimonials-scroll:hover {
+        animation-play-state: paused;
+      }
+      @keyframes scrollLeft {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+      .testimonial-card {
+        min-width: 380px;
+        background: var(--black);
+        padding: 2.5rem;
+        flex-shrink: 0;
+        position: relative;
+      }
+      .testimonial-card::before {
+        content: '"';
+        font-family: "Cormorant Garamond", serif;
+        font-size: 8rem;
+        line-height: 0.6;
+        color: var(--gold);
+        opacity: 0.15;
+        position: absolute;
+        top: 1.5rem;
+        left: 1.5rem;
+      }
+      .testimonial-text {
+        font-style: italic;
+        font-size: 1.05rem;
+        line-height: 1.8;
+        color: rgba(240, 234, 216, 0.8);
+        margin-bottom: 1.5rem;
+        position: relative;
+        z-index: 1;
+      }
+      .testimonial-author {
+        font-family: "DM Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      .stars {
+        color: var(--gold);
+        margin-bottom: 1rem;
+        font-size: 0.8rem;
+      }
+
+      /* FOOTER */
+      footer {
+        background: var(--black);
+        padding: 5rem 3rem 3rem;
+        border-top: 1px solid rgba(200, 169, 110, 0.15);
+      }
+      .footer-top {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 4rem;
+        margin-bottom: 4rem;
+      }
+      .footer-brand-name {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 2.5rem;
+        letter-spacing: 0.1em;
+        color: var(--gold);
+        margin-bottom: 1rem;
+      }
+      .footer-tagline {
+        font-style: italic;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.7;
+        max-width: 300px;
+      }
+      .footer-address {
+        margin-top: 1.5rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        line-height: 1.8;
+      }
+      .footer-col-title {
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 1.5rem;
+      }
+      .footer-links {
+        list-style: none;
+      }
+      .footer-links li {
+        margin-bottom: 0.8rem;
+      }
+      .footer-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-style: italic;
+        transition: color 0.2s;
+      }
+      .footer-links a:hover {
+        color: var(--cream);
+      }
+      .footer-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 2rem;
+        border-top: 1px solid rgba(200, 169, 110, 0.1);
+      }
+      .footer-copy {
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.15em;
+        color: var(--muted);
+      }
+      .footer-social {
+        display: flex;
+        gap: 1.5rem;
+      }
+      .footer-social a {
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .footer-social a:hover {
+        color: var(--gold);
+      }
+
+      /* ANIMATIONS */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* SCROLL REVEAL */
+      .reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* MOBILE */
+      @media (max-width: 900px) {
+        nav {
+          padding: 1.2rem 1.5rem;
+        }
+        .nav-links {
+          display: none;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .hero-right {
+          display: none;
+        }
+        .hero-left {
+          padding: 0 1.5rem 5rem;
+          min-height: 100vh;
+          justify-content: flex-end;
+        }
+        .services {
+          padding: 5rem 1.5rem;
+        }
+        .services-grid {
+          grid-template-columns: 1fr;
+        }
+        .about,
+        .booking {
+          grid-template-columns: 1fr;
+          gap: 4rem;
+          padding: 5rem 1.5rem;
+        }
+        .team {
+          padding: 5rem 1.5rem;
+        }
+        .team-grid {
+          grid-template-columns: 1fr;
+        }
+        .footer-top {
+          grid-template-columns: 1fr;
+          gap: 2rem;
+        }
+        .section-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 1rem;
+        }
+        .section-note {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- CURSOR -->
+    <div class="cursor" id="cursor">
+      <div class="cursor-dot"></div>
+      <div class="cursor-ring"></div>
+    </div>
+
+    <!-- NAV -->
+    <nav>
+      <a href="#" class="nav-logo">Iron & Edge</a>
+      <ul class="nav-links">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#team">Barbers</a></li>
+        <li><a href="#booking">Book</a></li>
+      </ul>
+      <button
+        class="nav-cta"
+        onclick="
+          document
+            .getElementById('booking')
+            .scrollIntoView({ behavior: 'smooth' })
+        "
+      >
+        Book Now
+      </button>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-left">
+        <p class="hero-eyebrow">Est. 2008 · Downtown Chicago</p>
+        <h1 class="hero-title">Iron<span>&amp; Edge</span></h1>
+        <p class="hero-sub">
+          Where tradition meets precision. Every cut tells a story — yours
+          starts here.
+        </p>
+        <div class="hero-actions">
+          <a href="#booking" class="btn-primary">Reserve Your Chair</a>
+          <a href="#services" class="btn-ghost">Our Services</a>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-graphic">
+          <div class="big-initial">I</div>
+          <!-- Barber pole SVG -->
+          <svg
+            class="barber-pole-svg"
+            viewBox="0 0 80 340"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <clipPath id="poleClip">
+                <rect x="20" y="20" width="40" height="300" rx="20" />
+              </clipPath>
+              <linearGradient id="capGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8b7355" />
+                <stop offset="50%" stop-color="#c8a96e" />
+                <stop offset="100%" stop-color="#8b7355" />
+              </linearGradient>
+            </defs>
+            <!-- Pole body -->
+            <rect
+              x="20"
+              y="20"
+              width="40"
+              height="300"
+              rx="20"
+              fill="#f0ead8"
+              opacity="0.9"
+            />
+            <!-- Stripes -->
+            <g clip-path="url(#poleClip)">
+              <rect x="0" y="0" width="80" height="340" fill="#f0ead8" />
+              <rect
+                x="0"
+                y="0"
+                width="80"
+                height="340"
+                fill="url(#stripe)"
+                opacity="1"
+              />
+              <!-- Red stripes -->
+              <rect
+                x="-20"
+                y="0"
+                width="30"
+                height="340"
+                fill="#8b3a2a"
+                transform="skewY(-30)"
+                opacity="0.85"
+              />
+              <rect
+                x="20"
+                y="0"
+                width="30"
+                height="340"
+                fill="#8b3a2a"
+                transform="skewY(-30)"
+                opacity="0.85"
+              />
+              <rect
+                x="60"
+                y="0"
+                width="30"
+                height="340"
+                fill="#8b3a2a"
+                transform="skewY(-30)"
+                opacity="0.85"
+              />
+              <!-- Blue stripes -->
+              <rect
+                x="-35"
+                y="0"
+                width="15"
+                height="340"
+                fill="#2a3a6b"
+                transform="skewY(-30)"
+                opacity="0.7"
+              />
+              <rect
+                x="5"
+                y="0"
+                width="15"
+                height="340"
+                fill="#2a3a6b"
+                transform="skewY(-30)"
+                opacity="0.7"
+              />
+              <rect
+                x="45"
+                y="0"
+                width="15"
+                height="340"
+                fill="#2a3a6b"
+                transform="skewY(-30)"
+                opacity="0.7"
+              />
+              <rect
+                x="85"
+                y="0"
+                width="15"
+                height="340"
+                fill="#2a3a6b"
+                transform="skewY(-30)"
+                opacity="0.7"
+              />
+            </g>
+            <!-- Caps -->
+            <ellipse cx="40" cy="20" rx="20" ry="7" fill="url(#capGrad)" />
+            <ellipse cx="40" cy="320" rx="20" ry="7" fill="url(#capGrad)" />
+            <rect
+              x="28"
+              y="5"
+              width="24"
+              height="15"
+              rx="3"
+              fill="url(#capGrad)"
+            />
+            <rect
+              x="28"
+              y="320"
+              width="24"
+              height="15"
+              rx="3"
+              fill="url(#capGrad)"
+            />
+          </svg>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-num">16+</div>
+            <div class="stat-label">Years Open</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">4k+</div>
+            <div class="stat-label">Happy Clients</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">5★</div>
+            <div class="stat-label">Avg. Rating</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- SERVICES -->
+    <section class="services" id="services">
+      <div class="section-header reveal">
+        <div>
+          <p class="section-label">What We Offer</p>
+          <h2 class="section-title">Our Services</h2>
+        </div>
+        <p class="section-note">
+          Every service performed with old-world care and modern technique.
+        </p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card reveal">
+          <div class="service-num">01</div>
+          <h3 class="service-name">Signature Cut</h3>
+          <p class="service-desc">
+            Full consultation, precision cut, hot towel finish. Our most
+            requested service.
+          </p>
+          <div class="service-price">$45 <span>& up</span></div>
+        </div>
+        <div class="service-card reveal">
+          <div class="service-num">02</div>
+          <h3 class="service-name">Beard Sculpt</h3>
+          <p class="service-desc">
+            Shape, define, and condition. Leave with a beard that means
+            business.
+          </p>
+          <div class="service-price">$30 <span>& up</span></div>
+        </div>
+        <div class="service-card reveal">
+          <div class="service-num">03</div>
+          <h3 class="service-name">The Works</h3>
+          <p class="service-desc">
+            Cut + beard + straight-razor shave + scalp treatment. The full
+            experience.
+          </p>
+          <div class="service-price">$95 <span>& up</span></div>
+        </div>
+        <div class="service-card reveal">
+          <div class="service-num">04</div>
+          <h3 class="service-name">Hot Shave</h3>
+          <p class="service-desc">
+            Traditional straight-razor shave with pre-shave oil and hot towels.
+          </p>
+          <div class="service-price">$40 <span>& up</span></div>
+        </div>
+        <div class="service-card reveal">
+          <div class="service-num">05</div>
+          <h3 class="service-name">Kid's Cut</h3>
+          <p class="service-desc">
+            Gentle, patient service for the young ones. Under 12 only.
+          </p>
+          <div class="service-price">$25 <span>flat</span></div>
+        </div>
+        <div class="service-card reveal">
+          <div class="service-num">06</div>
+          <h3 class="service-name">Scalp Treatment</h3>
+          <p class="service-desc">
+            Deep conditioning and massage to restore health and promote growth.
+          </p>
+          <div class="service-price">$35 <span>& up</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about" id="about">
+      <div class="about-visual reveal">
+        <div class="about-box">
+          <div class="about-box-inner">
+            <div class="about-icon">✂</div>
+          </div>
+        </div>
+        <div class="about-tag">
+          <strong>16</strong>
+          Years of<br />Excellence
+        </div>
+      </div>
+      <div class="about-content reveal">
+        <p class="section-label">Our Story</p>
+        <h2 class="section-title">More Than<br />a Haircut</h2>
+        <p class="about-text">
+          Iron & Edge was born in 2008 when <em>Marcus Cole</em> opened a single
+          chair on West Madison Street with one belief: that a great barbershop
+          is a cornerstone of a community.
+        </p>
+        <p class="about-text">
+          We don't rush you in and out. We learn your name, your preferences,
+          your life. Every chair here is a place to breathe, talk, or sit in
+          comfortable silence — whatever you need.
+        </p>
+        <p class="about-text">
+          Our barbers train for years before they pick up your scissors.
+          <em>Precision is our religion.</em>
+        </p>
+        <div class="signature">— Marcus Cole, Founder</div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="team" id="team">
+      <div class="section-header reveal">
+        <div>
+          <p class="section-label">The Crew</p>
+          <h2 class="section-title">Meet Your Barbers</h2>
+        </div>
+        <p class="section-note">Each one a specialist. Together, unmatched.</p>
+      </div>
+      <div class="team-grid">
+        <div class="barber-card reveal">
+          <div class="barber-photo">
+            <div class="barber-initial">M</div>
+            <div class="barber-hover">
+              <div class="barber-hover-name">Marcus Cole</div>
+              <div class="barber-hover-spec">
+                Fades · Classic Cuts · Straight Razor
+              </div>
+              <button class="barber-hover-btn">Book Marcus</button>
+            </div>
+            <div class="barber-info">
+              <div class="barber-name">Marcus Cole</div>
+              <div class="barber-title">Founder · Master Barber</div>
+            </div>
+          </div>
+        </div>
+        <div class="barber-card reveal">
+          <div class="barber-photo">
+            <div class="barber-initial">D</div>
+            <div class="barber-hover">
+              <div class="barber-hover-name">Deon Williams</div>
+              <div class="barber-hover-spec">
+                Tapers · Beard Design · Lineups
+              </div>
+              <button class="barber-hover-btn">Book Deon</button>
+            </div>
+            <div class="barber-info">
+              <div class="barber-name">Deon Williams</div>
+              <div class="barber-title">Senior Barber</div>
+            </div>
+          </div>
+        </div>
+        <div class="barber-card reveal">
+          <div class="barber-photo">
+            <div class="barber-initial">R</div>
+            <div class="barber-hover">
+              <div class="barber-hover-name">Rosa Ferreira</div>
+              <div class="barber-hover-spec">Textured Hair · Color · Kids</div>
+              <button class="barber-hover-btn">Book Rosa</button>
+            </div>
+            <div class="barber-info">
+              <div class="barber-name">Rosa Ferreira</div>
+              <div class="barber-title">Stylist · Color Specialist</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOKING -->
+    <section class="booking" id="booking">
+      <div class="booking-content reveal">
+        <p class="section-label">Reserve Your Time</p>
+        <h2 class="section-title">Book a Session</h2>
+        <p class="about-text">
+          Walk-ins welcome — but a reservation means you never wait. We hold
+          your chair.
+        </p>
+        <ul class="hours-list">
+          <li>
+            <span class="day">Monday</span
+            ><span class="time closed" style="color: var(--rust)">Closed</span>
+          </li>
+          <li>
+            <span class="day">Tue — Fri</span
+            ><span class="time">9:00 AM – 7:00 PM</span>
+          </li>
+          <li>
+            <span class="day">Saturday</span
+            ><span class="time">8:00 AM – 6:00 PM</span>
+          </li>
+          <li>
+            <span class="day">Sunday</span
+            ><span class="time">10:00 AM – 4:00 PM</span>
+          </li>
+        </ul>
+        <div
+          style="
+            margin-top: 2.5rem;
+            font-family: &quot;DM Mono&quot;, monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            color: var(--gold);
+          "
+        >
+          📍 142 W. Madison St, Chicago, IL<br /><br />
+          📞 (312) 555-0192
+        </div>
+      </div>
+      <div class="booking-form reveal">
+        <div class="form-title">Make a Reservation</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input class="form-input" type="text" placeholder="James" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input class="form-input" type="text" placeholder="Brown" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input class="form-input" type="tel" placeholder="(312) 555-0000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Service</label>
+          <select class="form-select">
+            <option value="">Select a service...</option>
+            <option>Signature Cut — $45</option>
+            <option>Beard Sculpt — $30</option>
+            <option>The Works — $95</option>
+            <option>Hot Shave — $40</option>
+            <option>Kid's Cut — $25</option>
+            <option>Scalp Treatment — $35</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Preferred Barber</label>
+          <select class="form-select">
+            <option value="">No preference</option>
+            <option>Marcus Cole</option>
+            <option>Deon Williams</option>
+            <option>Rosa Ferreira</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input class="form-input" type="date" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Time</label>
+            <select class="form-select">
+              <option>9:00 AM</option>
+              <option>10:00 AM</option>
+              <option>11:00 AM</option>
+              <option>12:00 PM</option>
+              <option>1:00 PM</option>
+              <option>2:00 PM</option>
+              <option>3:00 PM</option>
+              <option>4:00 PM</option>
+              <option>5:00 PM</option>
+            </select>
+          </div>
+        </div>
+        <button class="form-submit">Confirm Reservation</button>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonials">
+      <div class="section-header reveal">
+        <div>
+          <p class="section-label">Client Love</p>
+          <h2 class="section-title">What They Say</h2>
+        </div>
+      </div>
+      <div class="testimonials-scroll">
+        <!-- Duplicated for seamless loop -->
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">
+            Marcus has been cutting my hair for eight years. I've followed him
+            through two locations. That says everything.
+          </p>
+          <div class="testimonial-author">— Terrence A.</div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">
+            The hot shave is a religious experience. I come in once a week just
+            for that. The whole vibe of this shop is unmatched.
+          </p>
+          <div class="testimonial-author">— Kevin M.</div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">
+            Brought my son in nervous because he hates haircuts. Rosa had him
+            laughing the whole time. We're regulars now.
+          </p>
+          <div class="testimonial-author">— Patricia L.</div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">
+            Best beard line-up in the city. Deon is an artist. I've tried
+            everywhere and nothing comes close.
+          </p>
+          <div class="testimonial-author">— Samuel O.</div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">
+            This is what a real barbershop is supposed to feel like. Everyone
+            knows your name. Old-school soul, modern skill.
+          </p>
+          <div class="testimonial-author">— Charles B.</div>
+        </div>
+        <!-- Duplicate set for seamless loop -->
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">
+            Marcus has been cutting my hair for eight years. I've followed him
+            through two locations. That says everything.
+          </p>
+          <div class="testimonial-author">— Terrence A.</div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">
+            The hot shave is a religious experience. I come in once a week just
+            for that. The whole vibe of this shop is unmatched.
+          </p>
+          <div class="testimonial-author">— Kevin M.</div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">
+            Brought my son in nervous because he hates haircuts. Rosa had him
+            laughing the whole time. We're regulars now.
+          </p>
+          <div class="testimonial-author">— Patricia L.</div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">
+            Best beard line-up in the city. Deon is an artist. I've tried
+            everywhere and nothing comes close.
+          </p>
+          <div class="testimonial-author">— Samuel O.</div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">
+            This is what a real barbershop is supposed to feel like. Everyone
+            knows your name. Old-school soul, modern skill.
+          </p>
+          <div class="testimonial-author">— Charles B.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand-name">Iron & Edge</div>
+          <p class="footer-tagline">
+            A Chicago institution since 2008. Walk in a stranger, leave a
+            regular.
+          </p>
+          <div class="footer-address">
+            142 W. Madison Street<br />
+            Chicago, Illinois 60602<br /><br />
+            (312) 555-0192<br />
+            hello@ironandedge.com
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Navigate</div>
+          <ul class="footer-links">
+            <li><a href="#services">Services</a></li>
+            <li><a href="#about">Our Story</a></li>
+            <li><a href="#team">The Barbers</a></li>
+            <li><a href="#booking">Book a Session</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">Hours</div>
+          <ul class="footer-links">
+            <li><a>Mon — Closed</a></li>
+            <li><a>Tue–Fri — 9–7</a></li>
+            <li><a>Sat — 8–6</a></li>
+            <li><a>Sun — 10–4</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">
+          © 2024 Iron & Edge Barbershop · All Rights Reserved
+        </div>
+        <div class="footer-social">
+          <a href="#">Instagram</a>
+          <a href="#">Facebook</a>
+          <a href="#">Google</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Cursor
+      const cursor = document.getElementById("cursor");
+      const dot = cursor.querySelector(".cursor-dot");
+      const ring = cursor.querySelector(".cursor-ring");
+      let mx = 0,
+        my = 0,
+        rx = 0,
+        ry = 0;
+      document.addEventListener("mousemove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+      });
+      function animateCursor() {
+        dot.style.left = mx + "px";
+        dot.style.top = my + "px";
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        ring.style.left = rx + "px";
+        ring.style.top = ry + "px";
+        requestAnimationFrame(animateCursor);
+      }
+      animateCursor();
+
+      // Scroll reveal
+      const reveals = document.querySelectorAll(".reveal");
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("visible");
+              obs.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.12 },
+      );
+      reveals.forEach((el) => obs.observe(el));
+
+      // Form submit
+      document
+        .querySelector(".form-submit")
+        .addEventListener("click", function () {
+          this.textContent = "Reservation Confirmed ✓";
+          this.style.background = "#2a6b3a";
+          this.style.color = "#f0ead8";
+          setTimeout(() => {
+            this.textContent = "Confirm Reservation";
+            this.style.background = "";
+            this.style.color = "";
+          }, 3000);
+        });
+    </script>
+  </body>
+</html>
